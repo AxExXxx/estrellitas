@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Constelación de Vivi</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: radial-gradient(circle at bottom, #0a0a1a, #000);
+      height: 100vh;
+      color: white;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    canvas {
+      display: block;
+    }
+
+    .message-box {
+      position: fixed;
+      bottom: 50px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.7);
+      padding: 15px 25px;
+      border-radius: 15px;
+      max-width: 80%;
+      text-align: center;
+      font-size: 18px;
+      color: #fff;
+      box-shadow: 0px 0px 20px #ff66ff;
+      opacity: 0;
+      transition: opacity 0.5s, transform 0.5s;
+    }
+
+    h1 {
+      position: absolute;
+      top: 20px;
+      width: 100%;
+      text-align: center;
+      font-size: 2.5em;
+      color: #ffccff;
+      text-shadow: 0 0 15px #ff66ff, 0 0 30px #ff33cc;
+      letter-spacing: 3px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Para mi amor Vivi ✨</h1>
+  <canvas id="constellation"></canvas>
+  <div id="messageBox" class="message-box"></div>
+
+  <script>
+    const canvas = document.getElementById('constellation');
+    const ctx = canvas.getContext('2d');
+    const messageBox = document.getElementById('messageBox');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const messages = [
+      "Eres mi estrella favorita en el cielo. ✨",
+      "Cada día contigo es un regalo. 🎁",
+      "Tu sonrisa ilumina mi universo. 🌌",
+      "Contigo todo tiene sentido. ❤️",
+      "Eres mi presente y mi futuro. 💍",
+      "Tus ojos brillan más que todas las estrellas. ⭐",
+      "Siempre serás mi amor eterno. 💖",
+      "Mi vida es más bonita contigo en ella. 🌹",
+      "Eres mi razón de ser. 💫",
+      "A tu lado, todo es perfecto. 🌷",
+      "Tú y yo, para siempre. 🔒",
+      "Eres mi mejor aventura. 🌍",
+      "Nunca dejaré de amarte. 💓",
+      "Tus abrazos son mi lugar seguro. 🤗",
+      "Sueño contigo cada noche. 🌙",
+      "Tienes mi corazón para siempre. 💕",
+      "No necesito deseos, te tengo a ti. 🌠",
+      "Tú eres mi constelación favorita. 🌌",
+      "El destino me llevó a ti. 🌟",
+      "Quiero envejecer a tu lado. 🕊️"
+    ];
+
+    class Star {
+      constructor(x, y, radius, isLetter = false, letter = '') {
+        this.x = x;
+        this.y = y;
+        this.radius = radius;
+        this.baseRadius = radius;
+        this.isLetter = isLetter;
+        this.letter = letter;
+        this.blink = Math.random() * 0.03 + 0.01;
+        this.direction = Math.random() < 0.5 ? 1 : -1;
+      }
+
+      draw() {
+        // Parpadeo
+        this.radius += this.blink * this.direction;
+        if(this.radius > this.baseRadius + 1.5 || this.radius < this.baseRadius - 1.5) this.direction *= -1;
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI*2);
+        ctx.fillStyle = "#fff";
+        ctx.shadowColor = "#fff";
+        ctx.shadowBlur = this.isLetter ? 30 : 8;
+        ctx.fill();
+        ctx.closePath();
+
+        if(this.isLetter){
+          ctx.fillStyle = "#ff66ff";
+          ctx.font = "bold 32px Poppins";
+          ctx.textAlign = "center";
+          ctx.fillText(this.letter, this.x, this.y - 20);
+        }
+      }
+    }
+
+    let stars = [];
+    for(let i=0; i<300; i++){
+      let x = Math.random()*canvas.width;
+      let y = Math.random()*canvas.height;
+      let radius = Math.random()*2 + 1; // un poco más grandes para móviles
+      stars.push(new Star(x,y,radius));
+    }
+
+    // Constelación VIVI
+    const centerX = canvas.width/2;
+    const centerY = canvas.height/2;
+    const spacing = 100;
+    const letters = ["V","I","V","I"];
+    letters.forEach((letter,i)=>{
+      stars.push(new Star(centerX - spacing*1.5 + i*spacing, centerY, 12, true, letter));
+    });
+
+    function drawStars(){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      stars.forEach(star => star.draw());
+    }
+
+    function showMessage(message){
+      messageBox.innerText = message;
+      messageBox.style.display = "block";
+      messageBox.style.opacity = "1";
+      messageBox.style.transform = "translateX(-50%) translateY(0)";
+      setTimeout(()=>{
+        messageBox.style.opacity = "0";
+        messageBox.style.transform = "translateX(-50%) translateY(-20px)";
+        setTimeout(()=>{ messageBox.style.display = "none"; },500);
+      }, 6000); // mensajes duran más
+    }
+
+    function handleInteraction(x,y){
+      stars.forEach(star=>{
+        const dx = x - star.x;
+        const dy = y - star.y;
+        if(Math.sqrt(dx*dx + dy*dy) < star.radius + 25){ // área de toque más grande
+          const message = messages[Math.floor(Math.random()*messages.length)];
+          showMessage(message);
+        }
+      });
+    }
+
+    canvas.addEventListener("click", e=>{ handleInteraction(e.clientX,e.clientY); });
+    canvas.addEventListener("touchstart", e=>{
+      const touch = e.touches[0];
+      handleInteraction(touch.clientX, touch.clientY);
+    });
+
+    function animate(){
+      drawStars();
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    window.addEventListener("resize", ()=>{
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
